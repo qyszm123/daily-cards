@@ -127,6 +127,11 @@
   .decktoggle{display:inline-flex;background:#120b26;border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
   .decktoggle button{border:0;background:transparent;color:var(--muted);padding:9px 22px;border-radius:999px;font-size:15px}
   .decktoggle button.sel{background:var(--orange);color:#1d1005;font-weight:700}
+  .decktoggle button:disabled{cursor:default}
+  .decktoggle button:disabled:not(.sel){opacity:.4}
+  .tryend{margin-top:24px}
+  .tryend p{color:var(--muted);margin:0 auto 16px;max-width:460px}
+  .tryend p b{color:var(--gold);font-family:var(--serif);font-size:18px}
   .pickrow{display:flex;justify-content:center;gap:10px;margin:26px 0 6px;flex-wrap:wrap}
   .pick{width:74px;height:118px;border-radius:9px;padding:0;position:relative;
     background:linear-gradient(160deg,#2a1a52,#1a1038);border:2px solid var(--gold);
@@ -201,7 +206,7 @@
     <div class="cta">
       <a class="btn solid" href="https://github.com/qyszm123/daily-cards/releases/latest/download/daily-cards.apk">↓ 下载 Android 版</a>
       <a class="btn ghost" href="#film">▶ 看宣传片</a>
-      <a class="btn ghost" href="#try">先试抽一张</a>
+      <a class="btn ghost" href="#try">免费试抽一次</a>
     </div>
     <div class="stats">
       <div class="stat"><b>112</b><span>张牌可收集</span></div>
@@ -268,8 +273,8 @@
   </section>
 
   <section id="try">
-    <h2><span class="dia">◆</span> 先试抽一张</h2>
-    <p class="sub">选一副牌，点任意一张牌背翻开。这里抽到的都是应用里真实存在的牌。</p>
+    <h2><span class="dia">◆</span> 免费试抽一次</h2>
+    <p class="sub">选一副牌，点任意一张牌背翻开，抽到的都是应用里真实存在的牌。网站上只能试抽这一次，剩下的牌留给 App 里的每一天。</p>
     <div class="trybox">
       <div class="decktoggle" role="tablist" aria-label="选择牌组">
         <button id="tabBelong" class="sel">♡ 归属之牌</button>
@@ -277,7 +282,10 @@
       </div>
       <div class="pickrow" id="pickrow"></div>
       <div class="result" id="result"><p class="hint">五张牌背，选一张翻开看看今天的任务。</p></div>
-      <button class="ctl" id="again" hidden>↺ 再抽一张</button>
+      <div class="tryend" id="tryEnd" hidden>
+        <p><b>试抽结束啦 ☾</b><br>想每天抽两张、把 112 张牌一张张集进图鉴，就把 App 带回家吧。</p>
+        <a class="btn solid" href="https://github.com/qyszm123/daily-cards/releases/latest/download/daily-cards.apk">↓ 下载 Android 版继续抽</a>
+      </div>
     </div>
   </section>
 
@@ -517,10 +525,10 @@
   };
   var deck='belong',drawn=false;
   var pickrow=document.getElementById('pickrow'),result=document.getElementById('result'),
-      again=document.getElementById('again'),
+      tryEnd=document.getElementById('tryEnd'),
       tabB=document.getElementById('tabBelong'),tabV=document.getElementById('tabValue');
   function reset(){
-    drawn=false;again.hidden=true;
+    drawn=false;tryEnd.hidden=true;
     result.innerHTML='<p class="hint">五张牌背，选一张翻开看看今天的任务。</p>';
     pickrow.innerHTML='';
     for(var i=0;i<5;i++){
@@ -534,13 +542,20 @@
   function draw(){
     if(drawn)return;drawn=true;
     var cards=DECKS[deck],c=cards[Math.floor(Math.random()*cards.length)];
+    try{localStorage.setItem('jrzp_trial',JSON.stringify(c));}catch(e){}
+    show(c);
+  }
+  function show(c){
+    drawn=true;
     [].forEach.call(pickrow.children,function(b){b.disabled=true;});
+    tabB.disabled=true;tabV.disabled=true;
     result.innerHTML='<div class="rcard2 '+c[4]+'"><div class="sym">'+c[3]+'</div>'+
       '<div class="rare-tag">◆ '+c[5]+' ◆</div><h3>'+c[0]+'</h3>'+
       '<p class="task">'+c[1]+'</p><p class="meaning">牌意：'+c[2]+'</p></div>';
-    again.hidden=false;
+    tryEnd.hidden=false;
   }
   function setDeck(d){
+    if(drawn)return;
     deck=d;
     tabB.classList.toggle('sel',d==='belong');
     tabV.classList.toggle('sel',d==='value');
@@ -548,8 +563,8 @@
   }
   tabB.addEventListener('click',function(){setDeck('belong');});
   tabV.addEventListener('click',function(){setDeck('value');});
-  again.addEventListener('click',reset);
   reset();
+  try{var saved=JSON.parse(localStorage.getItem('jrzp_trial')||'null');if(saved&&saved.length===6)show(saved);}catch(e){}
 })();
 </script>
 </body>
